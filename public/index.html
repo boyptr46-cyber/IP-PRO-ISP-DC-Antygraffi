@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>antigrafiti By Tenzu Cekking IP Prox</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314b8a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z'/%3E%3Ccircle cx='12' cy='11' r='2.5'/%3E%3Cpath d='M12 13.5V17'/%3E%3C/svg%3E" />
+  <meta name="description" content="antigrafiti By Tenzu Cekking IP Prox — Node.js Proxy Scanner & Klasifikasi ISP vs Datacenter (DC) dengan Whoer.net dan Multi-Engine." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
+            <circle cx="12" cy="11" r="2.5" />
+            <path d="M12 13.5V17" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>antigrafiti By Tenzu Cekking IP Prox</h1>
+          <p class="subtitle">Node.js Proxy Scanner &amp; Klasifikasi Akurat ISP vs Datacenter (Whoer.net + Multi-Engine)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnCheckSelf" class="btn btn-secondary" type="button" title="Uji deteksi ISP vs DC menggunakan IP publik Anda saat ini">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          <span>Cek IP Sendiri</span>
+        </button>
+
+        <div id="serverStatus" class="status-indicator online" title="Status Server Node.js">
+          <span class="status-dot"></span>
+          <span id="serverStatusText">Server Aktif</span>
+        </div>
+
+        <button id="btnShutdown" class="btn btn-ghost-danger" type="button" title="Matikan server Node.js (Hidden CMD)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18.36 6.64a9 9 0 1 1-12.73 0" /><line x1="12" y1="2" x2="12" y2="12" />
+          </svg>
+          <span>Matikan</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Telemetry Metrics Strip -->
+    <section class="metrics-strip" aria-label="Ringkasan Hasil Scan">
+      <div class="metric-item">
+        <span class="metric-label">Total Target</span>
+        <span id="statTotal" class="metric-value mono">0</span>
+      </div>
+      <div class="metric-item metric-isp">
+        <span class="metric-label">LIVE · ISP</span>
+        <span id="statIsp" class="metric-value mono">0</span>
+      </div>
+      <div class="metric-item metric-dc">
+        <span class="metric-label">LIVE · DC</span>
+        <span id="statDc" class="metric-value mono">0</span>
+      </div>
+      <div class="metric-item metric-dead">
+        <span class="metric-label">DEAD / Timeout</span>
+        <span id="statDead" class="metric-value mono">0</span>
+      </div>
+      <div class="metric-item">
+        <span class="metric-label">Rata-rata Ping</span>
+        <span id="statAvgMs" class="metric-value mono">-</span>
+      </div>
+    </section>
+
+    <!-- Live Progress & Ratio Bar -->
+    <section class="progress-panel" aria-label="Progres Scanning">
+      <div class="progress-meta">
+        <span id="progressLabel" class="progress-text">Siap memindai target dari target.txt</span>
+        <span id="progressNumbers" class="progress-numbers mono">0 / 0 (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBarIsp" class="progress-seg seg-isp" style="width: 0%"></div>
+        <div id="progressBarDc" class="progress-seg seg-dc" style="width: 0%"></div>
+        <div id="progressBarDead" class="progress-seg seg-dead" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Column: target.txt & Scanner Config -->
+      <aside class="panel control-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>Daftar Target</h2>
+            <span class="file-tag mono">target.txt</span>
+          </div>
+          <span id="targetCountBadge" class="count-chip mono">0 target</span>
+        </div>
+
+        <div class="target-toolbar">
+          <button id="btnReloadTarget" class="btn btn-sm btn-secondary" type="button">Muat target.txt</button>
+          <button id="btnSaveTarget" class="btn btn-sm btn-secondary" type="button">Simpan</button>
+          <label class="btn btn-sm btn-secondary file-upload-btn" for="fileUploadInput">
+            Import .txt
+            <input id="fileUploadInput" type="file" accept=".txt,.csv,text/plain" hidden />
+          </label>
+          <button id="btnClearTarget" class="btn btn-sm btn-ghost" type="button">Bersihkan</button>
+        </div>
+
+        <textarea
+          id="targetTextarea"
+          class="target-editor mono"
+          spellcheck="false"
+          placeholder="Masukkan daftar proxy atau IP (1 per baris):&#10;ip:port&#10;ip:port:user:pass&#10;http://user:pass@ip:port&#10;socks5://ip:port&#10;1.1.1.1 (cek IP langsung)"
+        ></textarea>
+
+        <div class="config-section">
+          <div class="form-group">
+            <label for="selectEngine">Engine Klasifikasi ISP vs DC</label>
+            <select id="selectEngine" class="input-control">
+              <option value="consensus" selected>Smart Consensus (Whoer.net + ipapi.is + ip-api)</option>
+              <option value="whoer">Whoer.net Priority (Fallback otomatis)</option>
+              <option value="ipapi_is">ipapi.is (Akurasi Tinggi ISP vs DC)</option>
+              <option value="ip_api">ip-api.com (Cepat)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="selectProtocol">Mode Protokol Proxy</label>
+            <select id="selectProtocol" class="input-control">
+              <option value="auto" selected>Auto Detect (HTTP → SOCKS5)</option>
+              <option value="http">HTTP / HTTPS</option>
+              <option value="socks5">SOCKS5</option>
+              <option value="socks4">SOCKS4</option>
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="inputConcurrency">Threads</label>
+              <input id="inputConcurrency" class="input-control mono" type="number" min="1" max="40" value="10" />
+            </div>
+            <div class="form-group">
+              <label for="inputTimeout">Timeout (detik)</label>
+              <input id="inputTimeout" class="input-control mono" type="number" min="2" max="30" value="8" />
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button id="btnStartScan" class="btn btn-primary btn-lg" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <span>Mulai Scan Proxy</span>
+            </button>
+            <button id="btnStopScan" class="btn btn-danger btn-lg hidden" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="5" y="5" width="14" height="14" rx="2" />
+              </svg>
+              <span>Hentikan Scan</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Separated Extract + Results Table -->
+      <section class="results-column">
+        <!-- Separated ISP & DC Extraction Bar -->
+        <div class="extract-grid">
+          <div class="extract-card extract-isp">
+            <div class="extract-head">
+              <div>
+                <span class="extract-kicker">Ekstrak Terpisah</span>
+                <h3>Hasil Proxy ISP</h3>
+              </div>
+              <span id="extractIspCount" class="extract-count mono">0</span>
+            </div>
+            <p class="extract-path mono">output/isp.txt</p>
+            <div class="extract-actions">
+              <button id="btnCopyIsp" class="btn btn-sm btn-isp" type="button">Copy ISP</button>
+              <a id="btnDownloadIsp" class="btn btn-sm btn-secondary" href="/api/export/isp" download="isp.txt">Download isp.txt</a>
+            </div>
+          </div>
+
+          <div class="extract-card extract-dc">
+            <div class="extract-head">
+              <div>
+                <span class="extract-kicker">Ekstrak Terpisah</span>
+                <h3>Hasil Proxy DC</h3>
+              </div>
+              <span id="extractDcCount" class="extract-count mono">0</span>
+            </div>
+            <p class="extract-path mono">output/dc.txt</p>
+            <div class="extract-actions">
+              <button id="btnCopyDc" class="btn btn-sm btn-dc" type="button">Copy DC</button>
+              <a id="btnDownloadDc" class="btn btn-sm btn-secondary" href="/api/export/dc" download="dc.txt">Download dc.txt</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Table Panel -->
+        <div class="panel table-panel">
+          <div class="table-controls">
+            <div class="filter-tabs" role="tablist" aria-label="Filter Tipe Hasil">
+              <button class="tab-btn active" data-filter="ALL" type="button">Semua <span id="tabAllCount" class="tab-count mono">0</span></button>
+              <button class="tab-btn" data-filter="ISP" type="button">ISP Only <span id="tabIspCount" class="tab-count mono">0</span></button>
+              <button class="tab-btn" data-filter="DC" type="button">DC Only <span id="tabDcCount" class="tab-count mono">0</span></button>
+              <button class="tab-btn" data-filter="DEAD" type="button">Dead <span id="tabDeadCount" class="tab-count mono">0</span></button>
+            </div>
+
+            <div class="table-right-tools">
+              <input id="searchInput" class="input-control search-input" type="search" placeholder="Cari IP, negara, ISP, ASN..." />
+              <select id="sortSelect" class="input-control sort-select" aria-label="Urutkan hasil">
+                <option value="order">Urutan Scan</option>
+                <option value="ms_asc">Ping Tercepat (ms)</option>
+                <option value="type">Tipe (ISP → DC)</option>
+                <option value="country">Negara (A–Z)</option>
+              </select>
+              <a class="btn btn-sm btn-secondary" href="/api/export/csv" download="report.csv" title="Unduh laporan lengkap CSV">CSV</a>
+              <a class="btn btn-sm btn-ghost" href="/api/export/dead" download="dead.txt" title="Unduh daftar proxy mati">dead.txt</a>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th class="col-num">#</th>
+                  <th>Proxy / Target</th>
+                  <th>Exit IP</th>
+                  <th>Negara</th>
+                  <th class="col-ms">MS</th>
+                  <th>Tipe</th>
+                  <th>ISP / Organisasi &amp; ASN</th>
+                  <th>Engine</th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody">
+                <tr class="empty-row">
+                  <td colspan="8">
+                    <div class="empty-state">
+                      <p class="empty-title">Belum ada hasil pemindaian</p>
+                      <p class="empty-desc">Isi daftar proxy di panel kiri (atau gunakan <code>target.txt</code>), lalu klik <strong>Mulai Scan Proxy</strong>. Anda juga bisa klik <strong>Cek IP Sendiri</strong> untuk uji cepat.</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

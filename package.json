@@ -1,0 +1,31 @@
+{
+  "name": "antigrafiti-by-tenzu-cekking-ip-prox",
+  "version": "1.0.0",
+  "description": "antigrafiti By Tenzu Cekking IP Prox - Node.js Proxy Scanner & ISP vs DC Classifier",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "npm install --no-audit --no-fund"
+  },
+  "keywords": [
+    "proxy",
+    "scanner",
+    "isp",
+    "datacenter",
+    "whoer",
+    "checker",
+    "nodejs"
+  ],
+  "author": "Tenzu",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "express": "^4.21.2",
+    "http-proxy-agent": "^7.0.2",
+    "https-proxy-agent": "^7.0.6",
+    "socks-proxy-agent": "^8.0.5"
+  }
+}

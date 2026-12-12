@@ -1,0 +1,13 @@
+# target.txt - antigrafiti By Tenzu
+# 1 proxy atau IP per baris (# = komentar)
+# Format:
+#   ip:port
+#   ip:port:user:pass
+#   http://user:pass@ip:port
+#   socks5://ip:port
+#   socks4://ip:port
+#   1.1.1.1 (cek IP langsung)
+
+1.1.1.1
+8.8.8.8
+180.244.132.1
