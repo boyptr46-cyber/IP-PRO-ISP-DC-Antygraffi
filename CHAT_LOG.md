@@ -7,12 +7,24 @@ File ini diperbarui otomatis oleh Antigravity setiap selesai sesi agar **Akun A 
 ## Status Saat Ini
 - **Repository aktif:** `boyptr46-cyber/IP-PRO-ISP-DC-Antygraffi` (branch `main`)
 - **Sistem sinkronisasi:** Aktif (`AGENTS.md` + `CHAT_LOG.md`)
-- **Topik aktif:** Perencanaan pembuatan aplikasi Remote PC sendiri (tanpa UltraViewer / aplikasi pihak ketiga).
-- **Tugas berikutnya:** Menunggu konfirmasi user terkait arsitektur (Web/Desktop, LAN/Internet, OS target, dan fitur yang diinginkan) sebelum mulai membuat kode.
+- **Topik aktif:** Pembuatan Aplikasi Remote PC Sendiri (Web Dashboard + Relay Server Internet + Windows Agent).
+- **Spesifikasi disepakati:** Akses lewat Internet (1.B), kontrol via Browser PC/HP (2.A), fitur lengkap: layar realtime, mouse/keyboard, Transfer File, Clipboard copy-paste, Multi-PC Dashboard, dan Audio.
+- **Tugas berikutnya:** Menunggu konfirmasi user apakah ingin langsung host live di Google Cloud (menghubungkan plugin Google Cloud) atau self-host di VPS/lokal, lalu mulai membangun server, dashboard web, dan PC Agent.
 
 ---
 
 ## Riwayat Sesi (Terbaru di Atas)
+
+### 2026-12-17 19:15 WIB — Keputusan Spesifikasi Aplikasi Remote PC
+- **Permintaan / Topik:** User menetapkan spesifikasi aplikasi Remote PC custom:
+  - **Jaringan:** Beda jaringan / lewat internet (Relay Server sendiri).
+  - **Kontrol:** Lewat Browser (bisa dari PC & HP).
+  - **Fitur:** Screen streaming, Mouse & Keyboard, Transfer File, Clipboard copy-paste, Multi-PC Dashboard, dan Audio.
+- **Yang Sudah Dikerjakan:**
+  - Menawarkan setup & hosting live Relay Server + Web Dashboard di Google Cloud (Starter Tier gratis dengan Firebase Auth, Firestore, dan URL HTTPS/WSS langsung aktif) sebelum mulai menulis kode.
+- **File Terkait:** `CHAT_LOG.md`
+- **Langkah Selanjutnya:**
+  - Setelah user menghubungkan Google Cloud (atau memilih opsi self-host/VPS sendiri), langsung bangun Relay Server + Multi-PC Web Dashboard + Windows PC Agent.
 
 ### 2026-12-17 18:33 WIB — Diskusi Awal: Buat Aplikasi Remote PC Sendiri
 - **Permintaan / Topik:** User menanyakan apakah bisa membuat sistem remote PC sendiri tanpa menggunakan UltraViewer atau aplikasi remote pihak ketiga lainnya.
