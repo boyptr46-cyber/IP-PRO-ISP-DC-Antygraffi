@@ -7,13 +7,29 @@ File ini diperbarui otomatis oleh Antigravity setiap selesai sesi agar **Akun A 
 ## Status Saat Ini
 - **Repository aktif:** `boyptr46-cyber/IP-PRO-ISP-DC-Antygraffi` (branch `main`)
 - **Sistem sinkronisasi:** Aktif (`AGENTS.md` + `CHAT_LOG.md`)
-- **Topik aktif:** Pembuatan Aplikasi Remote PC Sendiri (Web Dashboard + Relay Server Internet + Windows Agent).
-- **Spesifikasi disepakati:** Akses lewat Internet (1.B), kontrol via Browser PC/HP (2.A), fitur lengkap: layar realtime, mouse/keyboard, Transfer File, Clipboard copy-paste, Multi-PC Dashboard, dan Audio.
-- **Tugas berikutnya:** Menunggu konfirmasi user apakah ingin langsung host live di Google Cloud (menghubungkan plugin Google Cloud) atau self-host di VPS/lokal, lalu mulai membangun server, dashboard web, dan PC Agent.
+- **Aplikasi Remote PC (`AntyRemote`):** **LIVE** di Google Cloud Run (`https://antyremote-472168300094.us-east1.run.app` / `https://antyremote-54ie2no4pq-ue.a.run.app`)
+  - **GCP Project:** `concrete-byway-lk4jk` (Starter Tier gratis, region `us-east1`)
+  - **Firestore Enterprise DB:** `antyremote-db` (aturan keamanan lulus audit skor 5/5)
+  - **Fitur aktif:** Multi-PC Dashboard, Live Screen + Mouse/Keyboard + Mobile Touch, File Explorer & Transfer 2-Arah, Clipboard 2-Arah, Audio Streaming WASAPI, dan download paket Agent Windows 1-klik.
+- **Tugas berikutnya:** User uji coba login Google di URL live, tambah PC pertama, download Agent Windows + `config.json`, dan jalankan `start_agent.bat` di PC target (opsional: pilih custom domain gratis `.cloud.run`).
 
 ---
 
 ## Riwayat Sesi (Terbaru di Atas)
+
+### 2026-12-17 19:33 WIB — Build & Deploy Live Aplikasi Remote PC (`AntyRemote`)
+- **Permintaan / Topik:** Membangun dan men-deploy live aplikasi Remote PC sendiri (tanpa UltraViewer/AnyDesk) dengan Relay Server Internet, kontrol lewat Browser PC/HP, Multi-PC Dashboard, Transfer File, Clipboard Copy-Paste, dan Audio.
+- **Yang Sudah Dikerjakan:**
+  - Provisioning proyek Google Cloud Starter Tier gratis (`concrete-byway-lk4jk`, `us-east1`), Firestore Enterprise (`antyremote-db`), dan Firebase Auth (Google Sign-In).
+  - Membuat Relay Server Express + WebSocket (`remote-pc/server.js`) dengan verifikasi Firebase Admin SDK, PIN SHA-256, Agent Secret, audit log `sessionLogs`, dan endpoint zip download Agent Windows (`/api/agent-download`).
+  - Membuat Multi-PC Web Dashboard & Remote Viewer responsif PC/HP (`remote-pc/index.html`, `remote-pc/src/app.js`, `remote-pc/src/styles.css`, `remote-pc/src/firebase.js`).
+  - Membuat Windows PC Agent lengkap (`remote-pc/agent/remote_agent.py`, `start_agent.bat`, `build_exe.bat`, `requirements.txt`, `README.md`) dengan dukungan multi-monitor, file browser/transfer, clipboard sync, dan WASAPI audio loopback.
+  - Menulis, mengaudit (skor **5/5**), dan merilis `remote-pc/firestore.rules` ke `antyremote-db`.
+  - Deploy live ke Cloud Run (`https://antyremote-472168300094.us-east1.run.app`) dan mengotorisasi domain Cloud Run untuk Google Sign-In.
+- **File Terkait:** `remote-pc/server.js`, `remote-pc/index.html`, `remote-pc/src/app.js`, `remote-pc/src/firebase.js`, `remote-pc/src/styles.css`, `remote-pc/firestore.rules`, `remote-pc/firebase-blueprint.json`, `remote-pc/agent/remote_agent.py`, `remote-pc/agent/start_agent.bat`, `remote-pc/agent/build_exe.bat`, `CHAT_LOG.md`
+- **Langkah Selanjutnya:**
+  - User login di dashboard live, daftarkan PC target, download Agent Windows + `config.json`, lalu jalankan `start_agent.bat` (atau `build_exe.bat` untuk `.exe`).
+  - Opsional: pasang custom URL gratis `<subdomain>.cloud.run` jika user memilih salah satu opsi.
 
 ### 2026-12-17 19:15 WIB — Keputusan Spesifikasi Aplikasi Remote PC
 - **Permintaan / Topik:** User menetapkan spesifikasi aplikasi Remote PC custom:

@@ -1,0 +1,13 @@
+.git/
+.env*
+.venv/
+venv/
+agent/.venv/
+agent/dist/
+agent/build/
+agent/config.json
+__pycache__/
+*.pyc
+node_modules/.cache/
+.cache/
+*.log

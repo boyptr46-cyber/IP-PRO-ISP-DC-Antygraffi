@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+agent/.venv/
+agent/dist/
+agent/build/
+agent/config.json
+*.log

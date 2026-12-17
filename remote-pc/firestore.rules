@@ -1,0 +1,108 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// Collection devices (ID: auto-generated) ->
+//   ownerId: string (required, immutable, 1..128 chars, == request.auth.uid)
+//   name: string (required, 1..60 chars)
+//   deviceCode: string (required, immutable, regex ^[A-Z0-9-]{6,32}$)
+//   pinHash: string (required, regex ^[a-f0-9]{64}$)
+//   agentSecretHash: string (required, regex ^[a-f0-9]{64}$)
+//   os: string (required, client-immutable, 1..60 chars)
+//   status: string (required, client-immutable, 'offline' on create, 'online'|'offline')
+//   screenWidth: int (required, client-immutable, 0 on create, 0..16384)
+//   screenHeight: int (required, client-immutable, 0 on create, 0..16384)
+//   lastSeen: int (required, client-immutable, >= 0)
+//   createdAt: int (required, immutable, >= 0)
+//
+// Collection sessionLogs (ID: auto-generated, server-owned via Admin SDK) ->
+//   ownerId: string (required, 1..128 chars)
+//   deviceId: string (required, 1..128 chars)
+//   deviceName: string (required, 1..60 chars)
+//   action: string (required, 'connect'|'disconnect'|'file_upload'|'file_download')
+//   detail: string (required, 0..200 chars)
+//   createdAt: int (required, >= 0)
+//
+// Access Matrix:
+// Collection devices ->
+//   get/list: owner only (resource.data.ownerId == request.auth.uid);
+//   create: authenticated owner (ownerId == request.auth.uid, status == 'offline', screenWidth == 0, screenHeight == 0);
+//   update: owner only -> mutable fields: ['name', 'pinHash', 'agentSecretHash'];
+//   delete: owner only (resource.data.ownerId == request.auth.uid).
+// Collection sessionLogs ->
+//   get/list: owner only (resource.data.ownerId == request.auth.uid);
+//   create/update/delete: denied for clients (server-only via Firebase Admin SDK).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidDevice(data) {
+      return hasRequiredFields(data, [
+          'ownerId', 'name', 'deviceCode', 'pinHash', 'agentSecretHash',
+          'os', 'status', 'screenWidth', 'screenHeight', 'lastSeen', 'createdAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'ownerId', 'name', 'deviceCode', 'pinHash', 'agentSecretHash',
+          'os', 'status', 'screenWidth', 'screenHeight', 'lastSeen', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.deviceCode is string && data.deviceCode.matches("^[A-Z0-9-]{6,32}$")
+        && data.pinHash is string && data.pinHash.matches("^[a-f0-9]{64}$")
+        && data.agentSecretHash is string && data.agentSecretHash.matches("^[a-f0-9]{64}$")
+        && data.os is string && data.os.size() >= 1 && data.os.size() <= 60
+        && data.status is string && (data.status == 'online' || data.status == 'offline')
+        && data.screenWidth is int && data.screenWidth >= 0 && data.screenWidth <= 16384
+        && data.screenHeight is int && data.screenHeight >= 0 && data.screenHeight <= 16384
+        && data.lastSeen is int && data.lastSeen >= 0
+        && data.createdAt is int && data.createdAt >= 0;
+    }
+
+    match /devices/{deviceId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isAuthenticated()
+        && isValidDevice(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'offline'
+        && request.resource.data.screenWidth == 0
+        && request.resource.data.screenHeight == 0;
+
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidDevice(request.resource.data)
+        && areImmutableFieldsUnchanged([
+          'ownerId', 'deviceCode', 'os', 'status',
+          'screenWidth', 'screenHeight', 'lastSeen', 'createdAt'
+        ])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'pinHash', 'agentSecretHash'
+        ]);
+
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /sessionLogs/{logId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

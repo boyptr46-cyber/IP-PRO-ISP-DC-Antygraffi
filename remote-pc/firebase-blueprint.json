@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "Device": {
+      "title": "Remote PC Device",
+      "description": "Registered PC managed through the Multi-PC Remote Control dashboard",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the device owner",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the PC",
+          "maxLength": 60
+        },
+        "deviceCode": {
+          "type": "string",
+          "description": "Unique human-readable pairing code",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9-]{6,32}$"
+        },
+        "pinHash": {
+          "type": "string",
+          "description": "SHA-256 hex digest of the PC remote access PIN",
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "agentSecretHash": {
+          "type": "string",
+          "description": "SHA-256 hex digest of the agent authentication token",
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "os": {
+          "type": "string",
+          "description": "Detected operating system string",
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "description": "Current live agent status (online or offline)",
+          "pattern": "^(online|offline)$"
+        },
+        "screenWidth": {
+          "type": "integer",
+          "description": "Primary monitor width in pixels"
+        },
+        "screenHeight": {
+          "type": "integer",
+          "description": "Primary monitor height in pixels"
+        },
+        "lastSeen": {
+          "type": "integer",
+          "description": "Unix epoch timestamp in milliseconds of last agent activity"
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Unix epoch timestamp in milliseconds when the device was registered"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "deviceCode",
+        "pinHash",
+        "agentSecretHash",
+        "os",
+        "status",
+        "lastSeen",
+        "createdAt"
+      ]
+    },
+    "SessionLog": {
+      "title": "Remote Session Audit Log",
+      "description": "Server-recorded audit trail of remote sessions and file transfers",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the device owner",
+          "maxLength": 128
+        },
+        "deviceId": {
+          "type": "string",
+          "description": "Target device document ID",
+          "maxLength": 128
+        },
+        "deviceName": {
+          "type": "string",
+          "description": "Target device display name",
+          "maxLength": 60
+        },
+        "action": {
+          "type": "string",
+          "description": "Audit action type",
+          "pattern": "^(connect|disconnect|file_upload|file_download)$"
+        },
+        "detail": {
+          "type": "string",
+          "description": "Short summary of the event",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Unix epoch timestamp in milliseconds"
+        }
+      },
+      "required": [
+        "ownerId",
+        "deviceId",
+        "deviceName",
+        "action",
+        "detail",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/devices/{deviceId}": {
+      "schema": "Device",
+      "description": "Owner-managed PC devices registered for remote control"
+    },
+    "/sessionLogs/{logId}": {
+      "schema": "SessionLog",
+      "description": "Server-owned audit logs for remote connections and file transfers"
+    }
+  }
+}

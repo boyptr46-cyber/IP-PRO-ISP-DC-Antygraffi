@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AntyRemote — Kontrol PC Jarak Jauh</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <path d="M8 21h8M12 17v4" />
+            <circle cx="12" cy="10" r="2.2" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">AntyRemote</span>
+          <span class="brand-sub">Multi-PC Web Remote</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="/api/agent-download" class="btn btn-ghost btn-sm" download>
+          Download Agent Windows (.zip)
+        </a>
+        <div id="authArea" class="auth-area">
+          <button id="btnSignIn" class="btn btn-primary btn-sm">Sign in with Google</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global Alert Banner -->
+    <div id="globalBanner" class="banner hidden" role="alert"></div>
+
+    <!-- Embedded Preview Auth Fallback -->
+    <div id="iframeAuthFallback" class="banner banner-warn hidden">
+      <span>Popup login tidak tersedia di tampilan tertanam.</span>
+      <a id="openStandaloneLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs">
+        Open in Browser to Sign In
+      </a>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <main id="dashboardView" class="container">
+      <section class="hero-bar">
+        <div>
+          <h1>Dashboard Multi-PC Anda</h1>
+          <p class="muted">
+            Kendalikan layar, mouse, keyboard, transfer file, clipboard, dan audio semua PC Anda langsung dari browser PC maupun HP.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="btnAddDevice" class="btn btn-primary">+ Tambah PC Baru</button>
+          <a href="/api/agent-download" class="btn btn-secondary" download>Unduh Paket Agent</a>
+        </div>
+      </section>
+
+      <!-- Stats Row -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total PC Terdaftar</span>
+          <strong id="statTotal" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Sedang Online</span>
+          <strong id="statOnline" class="stat-value text-green">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Offline</span>
+          <strong id="statOffline" class="stat-value text-muted">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Aktivitas Tercatat</span>
+          <strong id="statLogs" class="stat-value">0</strong>
+        </div>
+      </section>
+
+      <!-- Devices Section -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Daftar Komputer (Multi-PC)</h2>
+          <input id="searchDevice" type="search" class="input input-sm" placeholder="Cari nama atau kode PC..." />
+        </div>
+        <div id="devicesGrid" class="devices-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Quick Start Guide -->
+      <section class="panel guide-panel">
+        <h2>Cara Menghubungkan PC Target (3 Langkah)</h2>
+        <div class="steps-grid">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <div>
+              <h3>Daftarkan PC &amp; Buat PIN</h3>
+              <p>Klik <strong>+ Tambah PC Baru</strong>, beri nama komputer (mis. "PC Kantor"), lalu tentukan PIN akses 4–12 digit.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <div>
+              <h3>Unduh Agent &amp; config.json</h3>
+              <p>Unduh <strong>AntyRemote-Agent-Windows.zip</strong> dan file <strong>config.json</strong> khusus PC tersebut, lalu letakkan di satu folder.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <div>
+              <h3>Jalankan start_agent.bat</h3>
+              <p>Klik 2x <code>start_agent.bat</code> (atau build ke <code>.exe</code> dengan <code>build_exe.bat</code>). Status langsung berubah <strong>ONLINE</strong> dan siap diremot.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Audit Log Section -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Riwayat Sesi &amp; Transfer File</h2>
+        </div>
+        <div id="logsContainer" class="logs-list">
+          <p class="muted empty-hint">Masuk dengan akun Google untuk melihat riwayat koneksi dan transfer file Anda.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- REMOTE VIEWER VIEW -->
+    <section id="viewerView" class="viewer-shell hidden">
+      <div class="viewer-toolbar">
+        <div class="vt-group">
+          <button id="btnBackDashboard" class="btn btn-danger btn-sm">Putuskan</button>
+          <div class="vt-device">
+            <span id="viewerStatusDot" class="dot dot-online"></span>
+            <strong id="viewerDeviceName">PC</strong>
+            <span id="viewerFpsBadge" class="badge">0 FPS</span>
+          </div>
+          <select id="switchDeviceSelect" class="select-sm" title="Pindah cepat ke PC lain">
+            <option value="">Pindah PC...</option>
+          </select>
+        </div>
+
+        <div class="vt-group">
+          <select id="monitorSelect" class="select-sm" title="Pilih Monitor">
+            <option value="1">Monitor 1</option>
+          </select>
+          <select id="qualityPreset" class="select-sm" title="Kualitas Video">
+            <option value="low">Hemat (40% · 8 FPS)</option>
+            <option value="balanced" selected>Seimbang (60% · 12 FPS)</option>
+            <option value="hd">Tajam HD (82% · 16 FPS)</option>
+          </select>
+          <button id="btnToggleAudio" class="btn btn-secondary btn-sm">Audio: OFF</button>
+          <input id="audioVolume" type="range" min="0" max="1" step="0.05" value="0.8" class="vol-slider" title="Volume Audio" />
+          <button id="btnOpenClipboard" class="btn btn-secondary btn-sm">Clipboard</button>
+          <button id="btnOpenFiles" class="btn btn-secondary btn-sm">File Transfer</button>
+          <button id="btnFullscreen" class="btn btn-ghost btn-sm">Layar Penuh</button>
+        </div>
+      </div>
+
+      <!-- Shortcut & Mobile Input Bar -->
+      <div class="shortcut-bar">
+        <span class="shortcut-label">Shortcut:</span>
+        <button class="chip" data-hotkey="ctrl,c">Ctrl+C</button>
+        <button class="chip" data-hotkey="ctrl,v">Ctrl+V</button>
+        <button class="chip" data-hotkey="ctrl,a">Ctrl+A</button>
+        <button class="chip" data-hotkey="ctrl,z">Ctrl+Z</button>
+        <button class="chip" data-hotkey="alt,tab">Alt+Tab</button>
+        <button class="chip" data-hotkey="win,d">Win+D</button>
+        <button class="chip" data-hotkey="ctrl,shift,esc">Task Mgr</button>
+        <button class="chip" data-hotkey="alt,f4">Alt+F4</button>
+        <div class="mobile-type-wrap">
+          <input id="mobileTextInput" type="text" class="input input-xs" placeholder="Ketik teks untuk HP / cepat..." />
+          <button id="btnSendText" class="btn btn-primary btn-xs">Kirim</button>
+          <button id="btnRightClickMode" class="btn btn-ghost btn-xs" title="Mode klik kanan untuk HP">Klik Kanan: OFF</button>
+        </div>
+      </div>
+
+      <!-- Canvas Workspace + Side Drawer -->
+      <div class="viewer-body">
+        <div id="canvasStage" class="canvas-stage" tabindex="0">
+          <canvas id="remoteCanvas"></canvas>
+          <div id="viewerOverlay" class="viewer-overlay">
+            <div class="spinner"></div>
+            <p id="viewerOverlayText">Menghubungkan ke PC target...</p>
+          </div>
+        </div>
+
+        <!-- Clipboard Side Drawer -->
+        <aside id="clipboardDrawer" class="drawer hidden">
+          <div class="drawer-header">
+            <h3>Clipboard 2-Arah</h3>
+            <button class="btn-icon" data-close-drawer="clipboardDrawer">&times;</button>
+          </div>
+          <div class="drawer-body">
+            <label class="field-label">Clipboard PC Target (Otomatis Sinkron)</label>
+            <textarea id="remoteClipboardBox" rows="6" class="textarea" placeholder="Teks yang di-copy di PC target muncul di sini..."></textarea>
+            <div class="drawer-btn-row">
+              <button id="btnPullClipboard" class="btn btn-secondary btn-sm">Ambil dari PC</button>
+              <button id="btnCopyLocal" class="btn btn-ghost btn-sm">Salin ke Perangkat Ini</button>
+            </div>
+            <hr class="divider" />
+            <label class="field-label">Kirim Teks ke Clipboard PC Target</label>
+            <textarea id="localClipboardInput" rows="5" class="textarea" placeholder="Tempel teks di sini lalu kirim ke PC target..."></textarea>
+            <button id="btnPushClipboard" class="btn btn-primary btn-sm full-width">Kirim ke Clipboard PC</button>
+            <p id="clipboardStatus" class="muted small-note"></p>
+          </div>
+        </aside>
+
+        <!-- File Explorer & Transfer Drawer -->
+        <aside id="filesDrawer" class="drawer drawer-wide hidden">
+          <div class="drawer-header">
+            <h3>File Explorer &amp; Transfer</h3>
+            <button class="btn-icon" data-close-drawer="filesDrawer">&times;</button>
+          </div>
+          <div class="drawer-body">
+            <div class="fs-path-bar">
+              <button id="btnFsRoot" class="btn btn-ghost btn-xs">Drive</button>
+              <button id="btnFsUp" class="btn btn-ghost btn-xs">Naik</button>
+              <input id="fsPathInput" type="text" class="input input-xs" readonly value="__ROOT__" />
+              <button id="btnFsRefresh" class="btn btn-secondary btn-xs">Refresh</button>
+            </div>
+
+            <div class="upload-box">
+              <label class="btn btn-primary btn-sm upload-label">
+                Upload File ke Folder Ini
+                <input id="fileUploadInput" type="file" hidden />
+              </label>
+              <span id="transferStatus" class="muted small-note">Pilih file untuk kirim ke PC target</span>
+            </div>
+
+            <div id="transferProgressWrap" class="progress-wrap hidden">
+              <div id="transferProgressBar" class="progress-bar" style="width: 0%"></div>
+            </div>
+
+            <div id="fsEntriesList" class="fs-list">
+              <p class="muted empty-hint">Memuat daftar folder...</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MODAL: Add / Edit Device -->
+    <div id="deviceModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="deviceModalTitle">Tambah PC Baru</h3>
+          <button class="btn-icon" data-close-modal="deviceModal">&times;</button>
+        </div>
+        <form id="deviceForm" class="modal-body">
+          <input type="hidden" id="editDeviceId" />
+          <label class="field-label" for="deviceNameInput">Nama Komputer</label>
+          <input id="deviceNameInput" type="text" class="input" required maxlength="60" placeholder="Contoh: PC Kantor Utama" />
+
+          <label class="field-label" for="devicePinInput">PIN Akses Remote (4–12 karakter)</label>
+          <input id="devicePinInput" type="password" class="input" minlength="4" maxlength="12" placeholder="Masukkan PIN rahasia" />
+          <p id="pinHintText" class="muted small-note">PIN ini selalu diminta saat Anda ingin meremot PC ini.</p>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="deviceModal">Batal</button>
+            <button type="submit" id="btnSaveDevice" class="btn btn-primary">Simpan PC</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: Setup Agent Config -->
+    <div id="setupModal" class="modal-backdrop hidden">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <h3>Setup Agent PC — <span id="setupDeviceTitle"></span></h3>
+          <button class="btn-icon" data-close-modal="setupModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="info-box">
+            <strong>Kode PC:</strong> <code id="setupDeviceCode"></code> &nbsp;|&nbsp;
+            <strong>Device ID:</strong> <code id="setupDeviceId"></code>
+          </div>
+          <p id="setupSecretNotice" class="muted small-note"></p>
+          <label class="field-label">Isi File <code>config.json</code> (letakkan di folder Agent Windows)</label>
+          <pre id="setupConfigJson" class="code-block"></pre>
+          <div class="modal-footer wrap">
+            <button type="button" id="btnRotateSecret" class="btn btn-secondary btn-sm">Buat Token Baru (Reset Secret)</button>
+            <button type="button" id="btnCopyConfig" class="btn btn-ghost btn-sm">Salin JSON</button>
+            <button type="button" id="btnDownloadConfig" class="btn btn-primary btn-sm">Download config.json</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Connect PIN Prompt -->
+    <div id="connectModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Hubungkan ke <span id="connectDeviceTitle"></span></h3>
+          <button class="btn-icon" data-close-modal="connectModal">&times;</button>
+        </div>
+        <form id="connectForm" class="modal-body">
+          <input type="hidden" id="connectDeviceId" />
+          <label class="field-label" for="connectPinInput">Masukkan PIN Keamanan PC</label>
+          <input id="connectPinInput" type="password" class="input" required minlength="4" maxlength="12" placeholder="PIN PC target..." autocomplete="off" />
+          <p id="connectErrorText" class="error-text hidden"></p>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close-modal="connectModal">Batal</button>
+            <button type="submit" id="btnStartRemote" class="btn btn-primary">Mulai Remot</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>
